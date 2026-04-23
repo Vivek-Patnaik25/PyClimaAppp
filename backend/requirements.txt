@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+xarray
+numpy
+pandas
+scipy
+scikit-learn
+netcdf4
+h5netcdf
+python-multipart
