@@ -13,7 +13,7 @@ import '../services/api_service.dart';
 /// backend. In debug builds, uses the Android emulator loopback so local
 /// development works out of the box.
 const String kDefaultApiBaseUrl = kReleaseMode
-    ? 'https://pyclimaapp.onrender.com/api'
+    ? 'https://pyclimaappp.onrender.com/api'
     : 'http://10.0.2.2:8000/api';
 
 enum ViewMode { student, researcher }
