@@ -61,48 +61,64 @@ class ViewGateScreen extends ConsumerWidget {
                     LayoutBuilder(
                       builder: (context, constraints) {
                         final vertical = constraints.maxWidth < 760;
-                        final children = [
-                          Expanded(
-                            child: _ModeCard(
-                              title: 'Student View',
-                              description:
-                                  'Learn climate data exploration with guided context while keeping all tools available.',
-                              accent: AppColors.electric,
-                              selected: state.viewMode == ViewMode.student,
-                              onTap:
-                                  () =>
-                                      controller.setViewMode(ViewMode.student),
+                        if (vertical) {
+                          return Column(
+                            children: [
+                              _ModeCard(
+                                title: 'Student View',
+                                description:
+                                    'Learn climate data exploration with guided context while keeping all tools available.',
+                                accent: AppColors.electric,
+                                selected: state.viewMode == ViewMode.student,
+                                onTap:
+                                    () =>
+                                        controller.setViewMode(ViewMode.student),
+                              ),
+                              const SizedBox(height: 16),
+                              _ModeCard(
+                                title: 'Researcher View',
+                                description:
+                                    'Jump straight into full analysis workflows with research-focused messaging and wider control ranges.',
+                                accent: AppColors.lime,
+                                selected: state.viewMode == ViewMode.researcher,
+                                onTap:
+                                    () => controller.setViewMode(
+                                      ViewMode.researcher,
+                                    ),
+                              ),
+                            ],
+                          );
+                        }
+                        return Row(
+                          children: [
+                            Expanded(
+                              child: _ModeCard(
+                                title: 'Student View',
+                                description:
+                                    'Learn climate data exploration with guided context while keeping all tools available.',
+                                accent: AppColors.electric,
+                                selected: state.viewMode == ViewMode.student,
+                                onTap:
+                                    () =>
+                                        controller.setViewMode(ViewMode.student),
+                              ),
                             ),
-                          ),
-                          Expanded(
-                            child: _ModeCard(
-                              title: 'Researcher View',
-                              description:
-                                  'Jump straight into full analysis workflows with research-focused messaging and wider control ranges.',
-                              accent: AppColors.lime,
-                              selected: state.viewMode == ViewMode.researcher,
-                              onTap:
-                                  () => controller.setViewMode(
-                                    ViewMode.researcher,
-                                  ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: _ModeCard(
+                                title: 'Researcher View',
+                                description:
+                                    'Jump straight into full analysis workflows with research-focused messaging and wider control ranges.',
+                                accent: AppColors.lime,
+                                selected: state.viewMode == ViewMode.researcher,
+                                onTap:
+                                    () => controller.setViewMode(
+                                      ViewMode.researcher,
+                                    ),
+                              ),
                             ),
-                          ),
-                        ];
-                        return vertical
-                            ? Column(
-                              children: [
-                                children[0],
-                                const SizedBox(height: 16),
-                                children[1],
-                              ],
-                            )
-                            : Row(
-                              children: [
-                                children[0],
-                                const SizedBox(width: 16),
-                                children[1],
-                              ],
-                            );
+                          ],
+                        );
                       },
                     ),
                     const SizedBox(height: 22),

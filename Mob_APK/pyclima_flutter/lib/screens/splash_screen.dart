@@ -178,246 +178,257 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final globeRadius = math.min(size.width * 0.28, 130.0);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final globeRadius = math.min(screenWidth * 0.28, 130.0);
 
     return Container(
       decoration: AppTheme.backgroundDecoration,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
-          child: Stack(
-            children: [
-              // ── Floating particles layer ──
-              AnimatedBuilder(
-                animation: Listenable.merge([_particleController, _particlesOpacity]),
-                builder: (context, _) {
-                  return CustomPaint(
-                    size: size,
-                    painter: _ParticlePainter(
-                      particles: _particles,
-                      progress: _particleController.value,
-                      opacity: _particlesOpacity.value,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final screenSize = Size(constraints.maxWidth, constraints.maxHeight);
+
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  // ── Floating particles layer ──
+                  Positioned.fill(
+                    child: AnimatedBuilder(
+                      animation: Listenable.merge([_particleController, _particlesOpacity]),
+                      builder: (context, _) {
+                        return CustomPaint(
+                          size: screenSize,
+                          painter: _ParticlePainter(
+                            particles: _particles,
+                            progress: _particleController.value,
+                            opacity: _particlesOpacity.value,
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
-
-              // ── Main content ──
-              Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 32,
-                    vertical: 48,
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // ── Orbital globe ──
-                      SizedBox(
-                        width: globeRadius * 2.6,
-                        height: globeRadius * 2.6,
-                        child: AnimatedBuilder(
-                          animation: Listenable.merge([
-                            _master,
-                            _orbitController,
-                            _pulseController,
-                          ]),
-                          builder: (context, _) {
-                            return CustomPaint(
-                              painter: _OrbitalGlobePainter(
-                                globeRadius: globeRadius,
-                                globeScale: _globeScale.value,
-                                globeOpacity: _globeOpacity.value,
-                                ring1Opacity: _ring1Opacity.value,
-                                ring2Opacity: _ring2Opacity.value,
-                                ring3Opacity: _ring3Opacity.value,
-                                orbitProgress: _orbitController.value,
-                                pulseValue: _pulseController.value,
-                              ),
-                            );
-                          },
+
+                  // ── Main content ──
+                  Positioned.fill(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 32,
+                          vertical: 48,
                         ),
-                      ),
-
-                      const SizedBox(height: 36),
-
-                      // ── Title with shimmer ──
-                      AnimatedBuilder(
-                        animation: _master,
-                        builder: (context, _) {
-                          return Transform.translate(
-                            offset: Offset(0, _titleSlide.value),
-                            child: Opacity(
-                              opacity: _titleOpacity.value,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // ── Orbital globe ──
+                            SizedBox(
+                              width: globeRadius * 2.6,
+                              height: globeRadius * 2.6,
                               child: AnimatedBuilder(
-                                animation: _shimmerController,
-                                builder: (context, child) {
-                                  return ShaderMask(
-                                    shaderCallback: (bounds) {
-                                      final shimmerX =
-                                          _shimmerController.value * 3 - 1;
-                                      return LinearGradient(
-                                        begin: Alignment(shimmerX - 0.3, 0),
-                                        end: Alignment(shimmerX + 0.3, 0),
-                                        colors: const [
-                                          AppColors.textPrimary,
-                                          AppColors.cyan,
-                                          AppColors.textPrimary,
-                                        ],
-                                        stops: const [0.0, 0.5, 1.0],
-                                      ).createShader(bounds);
-                                    },
-                                    blendMode: BlendMode.srcIn,
-                                    child: child,
+                                animation: Listenable.merge([
+                                  _master,
+                                  _orbitController,
+                                  _pulseController,
+                                ]),
+                                builder: (context, _) {
+                                  return CustomPaint(
+                                    painter: _OrbitalGlobePainter(
+                                      globeRadius: globeRadius,
+                                      globeScale: _globeScale.value,
+                                      globeOpacity: _globeOpacity.value,
+                                      ring1Opacity: _ring1Opacity.value,
+                                      ring2Opacity: _ring2Opacity.value,
+                                      ring3Opacity: _ring3Opacity.value,
+                                      orbitProgress: _orbitController.value,
+                                      pulseValue: _pulseController.value,
+                                    ),
                                   );
                                 },
-                                child: Text(
-                                  'PyClima',
-                                  textAlign: TextAlign.center,
-                                  style: GoogleFonts.spaceMono(
-                                    fontSize: 42,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 2,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
                               ),
                             ),
-                          );
-                        },
-                      ),
 
-                      // ── "Explorer+" subtitle ──
-                      AnimatedBuilder(
-                        animation: _master,
-                        builder: (context, _) {
-                          return Transform.translate(
-                            offset: Offset(0, _titleSlide.value * 0.6),
-                            child: Opacity(
-                              opacity: _titleOpacity.value,
-                              child: Text(
-                                'Explorer+',
-                                textAlign: TextAlign.center,
-                                style: GoogleFonts.spaceMono(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 6,
-                                  color: AppColors.electric,
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
+                            const SizedBox(height: 36),
 
-                      const SizedBox(height: 20),
-
-                      // ── Tagline ──
-                      AnimatedBuilder(
-                        animation: _master,
-                        builder: (context, _) {
-                          return Transform.translate(
-                            offset: Offset(0, _subtitleSlide.value),
-                            child: Opacity(
-                              opacity: _subtitleOpacity.value,
-                              child: Text(
-                                'Climate Intelligence, Reimagined',
-                                textAlign: TextAlign.center,
-                                style: GoogleFonts.sora(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w400,
-                                  color: AppColors.textMuted,
-                                  height: 1.5,
-                                  letterSpacing: 0.4,
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-
-                      const SizedBox(height: 28),
-
-                      // ── Badge pills ──
-                      AnimatedBuilder(
-                        animation: _master,
-                        builder: (context, _) {
-                          return Transform.translate(
-                            offset: Offset(0, _badgesSlide.value),
-                            child: Opacity(
-                              opacity: _badgesOpacity.value,
-                              child: Wrap(
-                                alignment: WrapAlignment.center,
-                                spacing: 10,
-                                runSpacing: 10,
-                                children: const [
-                                  _SplashBadge(
-                                    label: 'NetCDF Native',
-                                    color: AppColors.badgeBlue,
+                            // ── Title with shimmer ──
+                            AnimatedBuilder(
+                              animation: _master,
+                              builder: (context, _) {
+                                return Transform.translate(
+                                  offset: Offset(0, _titleSlide.value),
+                                  child: Opacity(
+                                    opacity: _titleOpacity.value,
+                                    child: AnimatedBuilder(
+                                      animation: _shimmerController,
+                                      builder: (context, child) {
+                                        return ShaderMask(
+                                          shaderCallback: (bounds) {
+                                            final shimmerX =
+                                                _shimmerController.value * 3 - 1;
+                                            return LinearGradient(
+                                              begin: Alignment(shimmerX - 0.3, 0),
+                                              end: Alignment(shimmerX + 0.3, 0),
+                                              colors: const [
+                                                AppColors.textPrimary,
+                                                AppColors.cyan,
+                                                AppColors.textPrimary,
+                                              ],
+                                              stops: const [0.0, 0.5, 1.0],
+                                            ).createShader(bounds);
+                                          },
+                                          blendMode: BlendMode.srcIn,
+                                          child: child,
+                                        );
+                                      },
+                                      child: Text(
+                                        'PyClima',
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.spaceMono(
+                                          fontSize: 42,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 2,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                  _SplashBadge(
-                                    label: '3D Globe',
-                                    color: AppColors.badgeCyan,
-                                  ),
-                                  _SplashBadge(
-                                    label: 'ML Insights',
-                                    color: AppColors.badgeGreen,
-                                  ),
-                                  _SplashBadge(
-                                    label: 'Anomaly AI',
-                                    color: AppColors.badgeAmber,
-                                  ),
-                                ],
-                              ),
+                                );
+                              },
                             ),
-                          );
-                        },
-                      ),
 
-                      const SizedBox(height: 44),
-
-                      // ── CTA button ──
-                      AnimatedBuilder(
-                        animation: _master,
-                        builder: (context, _) {
-                          return Opacity(
-                            opacity: _ctaOpacity.value,
-                            child: Transform.scale(
-                              scale: _ctaScale.value,
-                              child: _LaunchButton(onPressed: _goToViewGate),
+                            // ── "Explorer+" subtitle ──
+                            AnimatedBuilder(
+                              animation: _master,
+                              builder: (context, _) {
+                                return Transform.translate(
+                                  offset: Offset(0, _titleSlide.value * 0.6),
+                                  child: Opacity(
+                                    opacity: _titleOpacity.value,
+                                    child: Text(
+                                      'Explorer+',
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.spaceMono(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 6,
+                                        color: AppColors.electric,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
-                          );
-                        },
-                      ),
 
-                      const SizedBox(height: 48),
+                            const SizedBox(height: 20),
 
-                      // ── Team credit ──
-                      AnimatedBuilder(
-                        animation: _master,
-                        builder: (context, _) {
-                          return Opacity(
-                            opacity: _ctaOpacity.value,
-                            child: Text(
-                              'Team Algorythms',
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.spaceMono(
-                                fontSize: 11,
-                                color: AppColors.textMuted.withValues(
-                                  alpha: 0.5,
-                                ),
-                                letterSpacing: 2.5,
-                              ),
+                            // ── Tagline ──
+                            AnimatedBuilder(
+                              animation: _master,
+                              builder: (context, _) {
+                                return Transform.translate(
+                                  offset: Offset(0, _subtitleSlide.value),
+                                  child: Opacity(
+                                    opacity: _subtitleOpacity.value,
+                                    child: Text(
+                                      'Climate Intelligence, Reimagined',
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.sora(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w400,
+                                        color: AppColors.textMuted,
+                                        height: 1.5,
+                                        letterSpacing: 0.4,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
-                          );
-                        },
+
+                            const SizedBox(height: 28),
+
+                            // ── Badge pills ──
+                            AnimatedBuilder(
+                              animation: _master,
+                              builder: (context, _) {
+                                return Transform.translate(
+                                  offset: Offset(0, _badgesSlide.value),
+                                  child: Opacity(
+                                    opacity: _badgesOpacity.value,
+                                    child: Wrap(
+                                      alignment: WrapAlignment.center,
+                                      spacing: 10,
+                                      runSpacing: 10,
+                                      children: const [
+                                        _SplashBadge(
+                                          label: 'NetCDF Native',
+                                          color: AppColors.badgeBlue,
+                                        ),
+                                        _SplashBadge(
+                                          label: '3D Globe',
+                                          color: AppColors.badgeCyan,
+                                        ),
+                                        _SplashBadge(
+                                          label: 'ML Insights',
+                                          color: AppColors.badgeGreen,
+                                        ),
+                                        _SplashBadge(
+                                          label: 'Anomaly AI',
+                                          color: AppColors.badgeAmber,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+
+                            const SizedBox(height: 44),
+
+                            // ── CTA button ──
+                            AnimatedBuilder(
+                              animation: _master,
+                              builder: (context, _) {
+                                return Opacity(
+                                  opacity: _ctaOpacity.value,
+                                  child: Transform.scale(
+                                    scale: _ctaScale.value,
+                                    child: _LaunchButton(onPressed: _goToViewGate),
+                                  ),
+                                );
+                              },
+                            ),
+
+                            const SizedBox(height: 48),
+
+                            // ── Team credit ──
+                            AnimatedBuilder(
+                              animation: _master,
+                              builder: (context, _) {
+                                return Opacity(
+                                  opacity: _ctaOpacity.value,
+                                  child: Text(
+                                    'Team Algorythms',
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.spaceMono(
+                                      fontSize: 11,
+                                      color: AppColors.textMuted.withValues(
+                                        alpha: 0.5,
+                                      ),
+                                      letterSpacing: 2.5,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            ],
+                ],
+              );
+            },
           ),
         ),
       ),
