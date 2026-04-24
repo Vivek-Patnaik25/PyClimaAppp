@@ -3,34 +3,65 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'screens/dashboard_screen.dart';
+import 'screens/splash_screen.dart';
 import 'screens/upload_screen.dart';
 import 'screens/view_gate_screen.dart';
 import 'state/app_state.dart';
 import 'theme/app_theme.dart';
 
-/// Top-level router configuration. The [redirect] callback reads the current
-/// [AppState] via the provided [Ref] so navigation guards stay reactive while
-/// the router object itself is created only once.
+/// Smooth fade-through page transition used for every route.
+CustomTransitionPage<void> _fadeThrough(
+  GoRouterState state,
+  Widget child,
+) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 500),
+    reverseTransitionDuration: const Duration(milliseconds: 350),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      return FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+        child: child,
+      );
+    },
+  );
+}
+
+/// Top-level router configuration. The splash screen lives at `/`, and the
+/// view-gate is at `/gate`. Navigation guards redirect after the gate is
+/// passed to ensure the user always flows through the correct sequence.
 GoRouter _buildRouter(Ref ref) {
   return GoRouter(
     initialLocation: '/',
     redirect: (context, state) {
       final appState = ref.read(appStateProvider);
-      final goingHome = state.matchedLocation.startsWith('/home');
-      if (!appState.viewGatePassed && goingHome) {
-        return '/';
-      }
-      if (appState.viewGatePassed && state.matchedLocation == '/') {
+      final loc = state.matchedLocation;
+
+      // Splash screen is always accessible at /
+      if (loc == '/') return null;
+
+      // Gate is accessible when the gate hasn't been passed yet
+      if (loc == '/gate' && !appState.viewGatePassed) return null;
+
+      // If gate passed, skip gate screen
+      if (loc == '/gate' && appState.viewGatePassed) {
         return appState.hasDatasets ? '/home/map-atlas' : '/home/upload';
+      }
+
+      // Guard /home/** routes
+      final goingHome = loc.startsWith('/home');
+      if (!appState.viewGatePassed && goingHome) {
+        return '/gate';
       }
       if (appState.viewGatePassed &&
           !appState.hasDatasets &&
-          state.matchedLocation != '/home/upload') {
+          loc != '/home/upload') {
         return '/home/upload';
       }
       if (appState.viewGatePassed &&
           appState.hasDatasets &&
-          state.matchedLocation == '/home/upload') {
+          loc == '/home/upload') {
         return '/home/map-atlas';
       }
       return null;
@@ -38,16 +69,26 @@ GoRouter _buildRouter(Ref ref) {
     routes: [
       GoRoute(
         path: '/',
-        builder: (context, state) => const ViewGateScreen(),
+        pageBuilder: (context, state) =>
+            _fadeThrough(state, const SplashScreen()),
+      ),
+      GoRoute(
+        path: '/gate',
+        pageBuilder: (context, state) =>
+            _fadeThrough(state, const ViewGateScreen()),
       ),
       GoRoute(
         path: '/home/upload',
-        builder: (context, state) => const UploadScreen(),
+        pageBuilder: (context, state) =>
+            _fadeThrough(state, const UploadScreen()),
       ),
       GoRoute(
         path: '/home/:tab',
-        builder: (context, state) => DashboardScreen(
-          tabSlug: state.pathParameters['tab'] ?? 'map-atlas',
+        pageBuilder: (context, state) => _fadeThrough(
+          state,
+          DashboardScreen(
+            tabSlug: state.pathParameters['tab'] ?? 'map-atlas',
+          ),
         ),
       ),
     ],

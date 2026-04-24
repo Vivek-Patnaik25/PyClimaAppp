@@ -296,7 +296,7 @@ class _Sidebar extends ConsumerWidget {
             TextButton(
               onPressed: () async {
                 await controller.switchView();
-                if (context.mounted) context.go('/');
+                if (context.mounted) context.go('/gate');
               },
               child: const Text('Switch View'),
             ),
