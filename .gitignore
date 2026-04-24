@@ -1,6 +1,8 @@
+# === OS ===
 .DS_Store
 Thumbs.db
 
+# === Python ===
 .venv/
 venv/
 **/.venv/
@@ -9,25 +11,33 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
+*.egg-info/
 
+# === Dart / Flutter ===
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
 .packages
 .pub-cache/
 .pub/
-
 build/
 **/build/
 
+# === IDE ===
 .idea/
 .vscode/
 *.iml
 
+# === Backend artifacts ===
 backend/uvicorn.pid
 backend/uvicorn.out.log
 backend/uvicorn.err.log
 backend/smoke_test.nc
 
+# === Android ===
 android/.gradle/
 **/android/.gradle/
+
+# === Misc ===
+*.log
+*.tmp

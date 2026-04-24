@@ -1,13 +1,20 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/app_models.dart';
 import '../services/api_service.dart';
+
+/// Default API base URL. In release builds, points to the deployed Render
+/// backend. In debug builds, uses the Android emulator loopback so local
+/// development works out of the box.
+const String kDefaultApiBaseUrl = kReleaseMode
+    ? 'https://pyclimaapp.onrender.com/api'
+    : 'http://10.0.2.2:8000/api';
 
 enum ViewMode { student, researcher }
 
@@ -257,12 +264,7 @@ const _sentinel = Object();
 class AppStateController extends Notifier<AppState> {
   @override
   AppState build() {
-    final initial = AppState(
-      apiBaseUrl:
-          Platform.isAndroid
-              ? 'http://10.0.2.2:8000/api'
-              : 'http://localhost:8000/api',
-    );
+    final initial = AppState(apiBaseUrl: kDefaultApiBaseUrl);
     Future.microtask(_hydrate);
     return initial;
   }

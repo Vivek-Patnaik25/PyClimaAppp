@@ -1,72 +1,130 @@
-# PyClima Explorer+
+# 🌍 PyClima Explorer+
 
-Flutter + FastAPI migration of the original `app.py` climate analytics app.
+> **Climate Intelligence, Reimagined** — Transform raw NetCDF signals into decision-ready climate intelligence.
 
-## Structure
+A cross-platform climate data analytics platform built with **Flutter** (mobile) and **FastAPI** (backend). Upload NetCDF climate files and explore them through interactive 2D heatmaps, temporal trend analysis, ML-powered event detection, comparison workflows, guided story narratives, and immersive 3D globe visualisations.
 
-- `app.py`: original Streamlit reference implementation
-- `PyClima_Flutter_PRD.md`: migration/product spec
-- `backend/`: FastAPI backend for NetCDF loading and climate analysis
-- `Mob_APK/pyclima_flutter/`: Flutter Android client
+---
 
-## Backend setup
+## 🏗️ Architecture
 
-From the repo root:
-
-```powershell
-.\backend\setup_backend.ps1
-.\backend\start_backend.ps1
+```
+┌──────────────────────────────────────────────┐
+│              Flutter App (Mobile)             │
+│   GoRouter · Riverpod · fl_chart · WebView   │
+└────────────────────┬─────────────────────────┘
+                     │ REST API (JSON)
+┌────────────────────▼─────────────────────────┐
+│           FastAPI Backend (Render)            │
+│   xarray · numpy · scipy · scikit-learn      │
+└──────────────────────────────────────────────┘
 ```
 
-The backend serves on `http://127.0.0.1:8000` by default, with API routes under `/api`.
+## 📂 Repository Structure
 
-## Flutter app
-
-Project path:
-
-```text
-Mob_APK/pyclima_flutter
+```
+├── backend/              # FastAPI backend (Python)
+│   ├── main.py           # All API endpoints
+│   ├── requirements.txt  # Python dependencies
+│   ├── Procfile           # Render start command
+│   └── runtime.txt       # Python version for Render
+├── Mob_APK/
+│   └── pyclima_flutter/  # Flutter Android client
+│       └── lib/
+│           ├── main.dart
+│           ├── app.dart
+│           ├── models/
+│           ├── screens/
+│           ├── services/
+│           ├── state/
+│           ├── theme/
+│           └── widgets/
+├── docs/
+│   └── PRD.md            # Product requirements document
+├── legacy/
+│   └── app.py            # Original Streamlit reference
+└── README.md
 ```
 
-Install dependencies:
+## 🚀 Backend Deployment (Render)
 
-```powershell
-cd .\Mob_APK\pyclima_flutter
+The backend is deployed on [Render](https://render.com) as a **Web Service**.
+
+| Setting           | Value                                         |
+| ----------------- | --------------------------------------------- |
+| **Root Directory** | `backend`                                    |
+| **Build Command** | `pip install -r requirements.txt`             |
+| **Start Command** | `uvicorn main:app --host 0.0.0.0 --port $PORT`|
+| **Runtime**        | Python 3.12                                  |
+
+### Local Development
+
+```bash
+cd backend
+python -m venv .venv
+.venv/Scripts/activate      # Windows
+# source .venv/bin/activate  # macOS/Linux
+pip install -r requirements.txt
+uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+The API serves on `http://127.0.0.1:8000` with all routes under `/api`.
+
+### Health Check
+
+```
+GET /api/health → {"status": "ok"}
+```
+
+## 📱 Flutter App
+
+### Setup
+
+```bash
+cd Mob_APK/pyclima_flutter
 flutter pub get
 ```
 
-Run on Android emulator/device:
+### Run
 
-```powershell
+```bash
 flutter run
 ```
 
-The app defaults to:
+### API URL Configuration
 
-- Android emulator API URL: `http://10.0.2.2:8000/api`
-- Desktop/local API URL: `http://localhost:8000/api`
+| Build Mode | Default API URL                              |
+| ---------- | -------------------------------------------- |
+| Debug      | `http://10.0.2.2:8000/api` (emulator)        |
+| Release    | `https://pyclimaapp.onrender.com/api` (live) |
 
-You can change the API base URL from the upload screen or the dashboard sidebar.
+You can override the API base URL from the Upload Screen or the Dashboard sidebar at runtime.
 
-## APK build
+### Build APK
 
-Debug APK:
-
-```powershell
-cd .\Mob_APK\pyclima_flutter
+```bash
 flutter build apk --debug
+# Output: build/app/outputs/flutter-apk/app-debug.apk
 ```
 
-Output:
+## ✨ Features
 
-```text
-Mob_APK/pyclima_flutter/build/app/outputs/flutter-apk/app-debug.apk
-```
+| Tab             | Description                                                    |
+| --------------- | -------------------------------------------------------------- |
+| 🗺️ Map Atlas    | Animated spatial heatmaps with click-to-analyze                |
+| 📈 Time Studio  | Temporal trend analysis with rolling averages & anomalies      |
+| 🤖 ML Insights  | Event detection, statistical summaries, forecast models        |
+| ⚖️ Compare Lab  | Side-by-side dataset or timestep comparison                    |
+| 📖 Story Mode   | Guided climate narrative from anomalies and forecasts          |
+| 🌐 3D Orbit     | Interactive globe and terrain visualisations                   |
+| 📊 Dataset Intel | Full metadata explorer for loaded NetCDF files                |
 
-## Verification completed
+## 🧑‍💻 Team Algorythms
 
-- Backend venv created and dependencies installed locally
-- `python -m py_compile backend/main.py`
-- `flutter analyze`
-- `flutter build apk --debug`
-- Backend API smoke test executed against a synthetic NetCDF dataset
+- **Vivek Patnaik**
+- **Ritesh Kumar Gouda**
+- **Anurag Panigrahi**
+
+---
+
+*Built with FastAPI · Flutter · xarray · scikit-learn*
