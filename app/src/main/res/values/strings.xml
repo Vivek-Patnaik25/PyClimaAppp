@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PyClima Explorer+</string>
+    <string name="tagline">Climate Intelligence, Reimagined</string>
+    <string name="launch_explorer">LAUNCH EXPLORER</string>
+    <string name="team_credit">Team Algorythms</string>
+    <string name="proceed_to_dashboard">Proceed to Dashboard</string>
+    <string name="upload_netcdf_files">Upload NetCDF Files</string>
+    <string name="upload_netcdf">Upload NetCDF</string>
+    <string name="clear_session">Clear Session</string>
+    <string name="switch_view">Switch View</string>
+    <string name="nav_open_drawer">Open navigation drawer</string>
+    <string name="nav_play">Play</string>
+    <string name="nav_stop">Stop</string>
+    <string name="previous_chapter">Previous</string>
+    <string name="next_chapter">Next</string>
+    <string name="clear_selection">Clear selection</string>
+</resources>

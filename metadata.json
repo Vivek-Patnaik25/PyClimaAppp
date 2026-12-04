@@ -1,0 +1,8 @@
+{
+  "name": "PyClima Explorer+",
+  "description": "Climate intelligence and NetCDF analytics app with 2D spatial heatmaps, temporal trend analysis, ML event detection, comparison workflows, guided stories, and 3D globe visualizations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
